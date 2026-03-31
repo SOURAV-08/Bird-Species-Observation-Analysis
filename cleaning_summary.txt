@@ -1,0 +1,86 @@
+
+[LOAD] Reading GRASSLAND from: /mnt/user-data/uploads/1773843878212_Bird_Monitoring_Data_GRASSLAND.XLSX
+  - Sheet 'ANTI': 3,588 rows loaded
+  - Sheet 'CATO': EMPTY — skipped
+  - Sheet 'CHOH': EMPTY — skipped
+  - Sheet 'GWMP': EMPTY — skipped
+  - Sheet 'HAFE': 117 rows loaded
+  - Sheet 'MANA': 1,811 rows loaded
+  - Sheet 'MONO': 3,015 rows loaded
+  - Sheet 'NACE': EMPTY — skipped
+  - Sheet 'PRWI': EMPTY — skipped
+  - Sheet 'ROCR': EMPTY — skipped
+  - Sheet 'WOTR': EMPTY — skipped
+  => Total combined rows for GRASSLAND: 8,531
+
+[LOAD] Reading FOREST from: /mnt/user-data/uploads/1773843878213_Bird_Monitoring_Data_FOREST.XLSX
+  - Sheet 'ANTI': 333 rows loaded
+  - Sheet 'CATO': 805 rows loaded
+  - Sheet 'CHOH': 2,202 rows loaded
+  - Sheet 'GWMP': 386 rows loaded
+  - Sheet 'HAFE': 422 rows loaded
+  - Sheet 'MANA': 465 rows loaded
+  - Sheet 'MONO': 370 rows loaded
+  - Sheet 'NACE': 684 rows loaded
+  - Sheet 'PRWI': 2,463 rows loaded
+  - Sheet 'ROCR': 289 rows loaded
+  - Sheet 'WOTR': 127 rows loaded
+  => Total combined rows for FOREST: 8,546
+
+[STANDARDIZE] Aligning columns across GRASSLAND and FOREST...
+
+[MERGE] Combining GRASSLAND and FOREST into single dataset...
+  => Combined dataset: 17,077 rows × 31 columns
+
+[DUPLICATES] Removed 1,705 exact duplicate rows | Remaining: 15,372
+
+[MISSING VALUES] Strategy per column:
+  Sub_Unit_Code   : 95.3% missing → filled with 'Unknown'
+  Site_Name       : 0 missing → filled from Admin_Unit_Code lookup
+  ID_Method       : 2 missing → filled with 'Unknown'
+  Distance        : 689 flyover nulls → 'Flyover - No Distance'; 0 other nulls → 'Unknown'
+  Sex             : 5,183 missing → filled with 'Undetermined'
+  AcceptedTSN     : 28 missing → retained as NaN (non-critical taxonomic ID)
+  NPSTaxonCode    : 2 missing → retained as NaN
+  Previously_Obs  : 8,546 missing → retained as NaN (Forest dataset does not collect this field)
+
+[TEMPORAL] Parsing dates and engineering time features...
+  Extracted: Month, Month_Name, Day_of_Week, Week, Season, Start_Hour, End_Hour, Time_of_Day
+
+[ENCODING] Adding ordinal encodings and mappings...
+  Disturbance_Level: No effect=0, Slight=1, Moderate=2, Serious=3
+  Interval_Order   : 0-2.5min=1, 2.5-5=2, 5-7.5=3, 7.5-10=4
+  Admin_Unit_Name  : mapped from Admin_Unit_Code
+  *_Flag columns   : boolean → 0/1 int for Flyover, PIF_Watchlist, Regional_Stewardship, Initial_Three_Min_Cnt
+
+[STRINGS] Stripping whitespace from text columns...
+
+[TEMPERATURE] Validating temperature range...
+  Range: 11.0°C – 37.3°C (Celsius — plausible for field observations)
+  Temp outliers flagged (< 0 or > 45°C): 0
+
+[SPECIES] Adding conservation flag columns...
+  Is_Watchlist_Species, Is_Regional_Priority, Is_Conservation_Concern added
+
+[FINALIZE] Reordering columns and confirming dtypes...
+
+============================================================
+FINAL CLEANED DATASET SUMMARY
+============================================================
+  Total rows           : 15,372
+  Total columns        : 50
+  Location types       : ['Grassland', 'Forest']
+  Admin units          : ['ANTI', 'CATO', 'CHOH', 'GWMP', 'HAFE', 'MANA', 'MONO', 'NACE', 'PRWI', 'ROCR', 'WOTR']
+  Date range           : 2018-05-07 → 2018-07-19
+  Unique species       : 127
+  Unique observers     : 3 (['Elizabeth Oswald', 'Kimberly Serno', 'Brian Swimelar'])
+  Watchlist species    : 378 observations
+  Conservation concern : 3,901 observations
+  Remaining NaN count  : 8576
+
+Missing values per column (post-cleaning):
+  Previously_Obs                : 8,546 (55.6%)
+  AcceptedTSN                   : 28 (0.2%)
+  NPSTaxonCode                  : 2 (0.0%)
+
+[EXPORT] Cleaned CSV saved to: /home/claude/bird_observations_cleaned.csv
